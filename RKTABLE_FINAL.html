@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramakrishna Mission Lokasiksha Parisad</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://getbootstrap.com/docs/5.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background-color: #f1f1f1;
+            color: #333;
+            padding: 70px;
+        }
+        .maroon {
+            background-color: #800000 !important;
+            color: #fff !important;
+        }
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .kpi-row{
+            display: grid;
+            grid-template-columns: repeat(4, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .kpi-row-4{
+            display: grid;
+            grid-template-columns: repeat(4, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .kpi-row-3{
+            display: grid;
+            grid-template-columns: repeat(4, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: #38bdf8 !important;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+        .kpi-card {
+            background: #ffffff;
+            border: none;
+            border-top: 5px solid #800000;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 25px;
+            text-align: center;
+            transition: transform 0.2s ease;
+            overflow: hidden;
+        }
+        .kpi-card:hover { transform: translateY(-5px); }
+        .kpi-card h3 { 
+            font-size: 0.8rem; 
+            color: #6c757d; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px; 
+            margin-bottom: 10px; 
+            font-weight: 700;
+        }
+        .kpi-card .value { 
+            font-size: 1.8rem; 
+            font-weight: 700; 
+            color: #800000; 
+}
+        
+        
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .table-card {
+                    overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background-color: var(--card-bg);
+        }
+
+        th, td {
+            border: 2px solid var(--border);
+            padding: 10px 14px;
+            text-align: center;
+            font-size: 13px;
+        }
+        #Btn{visibility: hidden;}
+        .container7{
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        .btn1{
+            background-color: #4CAF50;
+            color: white;
+
+            padding: 8px 15px;
+
+            border: none;
+            border-radius: 8px;
+
+            font-size: 15px;
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.3s;
+        }
+
+        /* Force styling onto the custom built filter row header block */
+        .filter-header {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            vertical-align: top;
+        }
+
+        .header-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 5px;
+            font-size: 12px;
+            border: 1px solid #bbb;
+            border-radius: 4px;
+            background-color: #fff;
+        }
+
+        tr:nth-child(even) { background-color: #fafbfc; }
+        tr:hover { background-color: #f1f3f5; }
+
+    </style>
+</head>
+<body>
+
+    <header class="py-3 bg-white text-center border-bottom">
+        <div class="container d-flex flex-column flex-md-row align-items-center justify-content-center">
+            <div class="mx-3">
+                <h1 style="font-size:50px; color: #800000;" class="h3 fw-bold mb-1" >Ramakrishna Mission Lokasiksha Parishad                    
+</h1>
+                <h3 class="text-muted mb-1">Ramakrishna Mission Ashrama, Narendrapur                    
+</h3>
+                <p class="small text-secondary mb-0">List of Vocational students who pass out by March 2025 and Employed                    
+</p>
+            </div>
+        </div>
+
+    </header>
+    <div class="kpi-row" style="margin-bottom: 15pt;">
+            <div class="card kpi-card">
+                <h3>Total Records</h3>
+                <div class="value" id="kpi-total">0</div>
+            </div>
+
+            <div class="card kpi-card">
+                <h3>Placed Students</h3>
+                <div class="value" id="kpi-placed">0</div>
+            </div>
+
+            <div class="card kpi-card">
+                <h3>Self-Employed</h3>
+                <div class="value" id="kpi-employed">0</div>
+            </div>
+
+            <div class="card kpi-card">
+                <h3>Average Income</h3>
+                <div class="value" id="kpi-income">0</div>
+            </div>
+        </div>
+    <h2 style="text-align: center;">Courses & Enrollments</h2>
+    <div class="kpi-row-4" style="margin-bottom: 15pt;">
+            <div class="card kpi-card">
+                <h3>Advanced Beautician</h3>
+                <div class="value" id="advb">0</div>
+            </div>
+
+            <div class="card kpi-card">
+                <h3>Smart Mobile Repairing</h3>
+                <div class="value" id="Mobile">0</div>
+            </div>
+
+            <div class="card kpi-card">
+                <h3>Tailoring</h3>
+                <div class="value" id="Tailor">0</div>
+            </div>
+
+            <div class="card kpi-card">
+                <h3>Refrigeration & Air Conditioning</h3>
+                <div class="value" id="ac">0</div>
+            </div>
+    </div>
+    <div class="kpi-row-3" style="margin-bottom: 15pt;">
+            <div class="card kpi-card">
+                <h3>Computer Hardware & Networking</h3>
+                <div class="value" id="comp">0</div>
+            </div>
+            <div class="card kpi-card">
+                <h3>Smart TV Repairing</h3>
+                <div class="value" id="tv">0</div>
+            </div>
+            <div class="card kpi-card">
+                <h3>Electric Wireman & Motor Winding</h3>
+                <div class="value" id="elect">0</div>
+            </div>
+        </div>
+    <div class="row" style="display: flex; gap: 20px; margin-top: 30px;">
+    <div class="card" style="flex: 1;"><canvas id="barChart"></canvas></div>
+    <div class="card" style="flex: 1;"><canvas id="lineChart"></canvas></div>
+</div>
+
+    <div>
+            <button id="Btn" onclick="initializeDashboard()"></button>
+
+            <input  type ="hidden" type="Number" name="result" id="res" readonly>
+    </div>
+
+       <h2 style="position: center; text-align: center; background-color: blanchedalmond;">Viewing Fixed Local File</h2>
+
+    <div class="container7">
+    <select id="filterType" onchange="updateFilterOptions()">
+        <option value="">Select Filter</option>
+        <option value="income">By Income</option>
+        <option value="job">By Placement</option>
+        <option value="job1">By Self Employed</option>
+        <option value="Course Name">By Course </option>
+    </select>
+
+    <select id="filterValue">
+        <option value="all">All</option>
+    </select>
+
+    <button class="btn1"onclick="applyFilter()">Apply Filter</button>
+     </div> 
+
+
+
+    <div id="excel" style="background-color: peachpuff; text-align: center; margin-left: 5pt;box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #bcbcbc;">Loading Data...</div>
+
+
+
+    <footer class="maroon text-center py-4 mt-5 border-top border-warning border-3">
+            <div class="container">
+            <p class="mb-1">&copy; 2026 Ramakrishna Mission Lokasiksha Parishad.</p>
+            </div>
+    </footer>
+ 
+    <script>
+       let rawDataRows = [];
+    let myBarChart = null;
+    let myLineChart = null;
+
+    const fixedFileName = 'EDP.xls';
+
+    fetch(fixedFileName)
+    .then(response => response.arrayBuffer())
+    .then(buffer => {
+
+        const data = new Uint8Array(buffer);
+        const workbook = XLSX.read(data, { type: 'array' });
+
+        const firstSheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[firstSheetName];
+
+        const htmlOutput = XLSX.utils.sheet_to_html(worksheet);
+
+        document.getElementById("excel").innerHTML = htmlOutput;
+
+        initializeDashboard();
+
+        })
+    .catch(err => {
+    console.log(err);
+    document.getElementById("excel").innerHTML = "Unable to load Excel file.";
+    });
+
+    function updateFilterOptions() {
+
+        const filterType = document.getElementById("filterType").value;
+        const filterValue = document.getElementById("filterValue");
+
+    filterValue.innerHTML = '<option value="all">All</option>';
+
+    let options = [];
+
+        switch(filterType){
+
+            case "income":
+
+                options = [
+                "200-5000",
+                "5001-10000",
+                "10001-15000",
+                "15001+"
+                ];
+                break;
+
+            case "job":
+                options = ["Yes"];
+            break;
+
+            case "job1":
+                options = ["Yes"];
+            break;
+
+            case "Course Name":
+
+                options = [
+                "Advance Beautician",
+                "Tailoring",
+                "Computer Hardware & Networking",
+                "Refrigeration & Air Conditioning",
+                "Smart Mobile Phone Repairing",
+                "Smart TV Repairing",
+                "Electric Wireman and Motor Winding"
+            ];
+
+            break;
+    }
+
+    options.forEach(item=>{
+
+        let option=document.createElement("option");
+        option.value=item;
+        option.textContent=item;
+
+        filterValue.appendChild(option);
+
+    });
+
+}
+
+function applyFilter(){
+
+    const filterType=document.getElementById("filterType").value;
+    const selectedValue=document.getElementById("filterValue").value;
+
+    let visibleRows=[];
+
+    rawDataRows.forEach(row=>{
+
+        const cells=row.querySelectorAll("td");
+
+        let matched=false;
+
+        if(selectedValue==="all"){
+
+            matched=true;
+
+        }
+
+        else if(filterType==="Course Name"){
+
+            matched=cells[2].innerText.trim()===selectedValue;
+
+        }
+
+        else if(filterType==="job"){
+
+            matched=cells[5].innerText.trim().toLowerCase()==="yes";
+
+        }
+
+        else if(filterType==="job1"){
+
+            matched=cells[6].innerText.trim().toLowerCase()==="yes";
+
+        }
+
+        else if(filterType==="income"){
+
+            let income=parseFloat(
+                cells[7].innerText.replace(/[^0-9.]/g,"")
+            );
+
+            if(selectedValue==="200-5000")
+                matched=(income>=200 && income<=5000);
+
+            else if(selectedValue==="5001-10000")
+                matched=(income>=5001 && income<=10000);
+
+            else if(selectedValue==="10001-15000")
+                matched=(income>=10001 && income<=15000);
+
+            else if(selectedValue==="15001+")
+                matched=(income>=15001);
+
+        }
+
+        row.style.display=matched?"":"none";
+
+        if(matched)
+            visibleRows.push(row);
+
+    });
+
+    updateDashboard(visibleRows);
+
+    }
+
+    function initializeDashboard(){
+
+        const table=document.querySelector("#excel table");
+
+        if(!table) return;
+
+        const rows=Array.from(table.querySelectorAll("tr"));
+
+        rawDataRows=rows.slice(8);
+
+        updateDashboard(rawDataRows);
+
+    }
+
+    function updateDashboard(rows){
+
+        let placedCount=0;
+        let selfEmployedCount=0;
+
+        let totalIncome=0;
+        let incomeCount=0;
+
+        let beauty=0;
+        let mobile=0;
+        let tailor=0;
+        let ac=0;
+        let comp=0;
+        let tv=0;
+        let electric=0;
+
+    rows.forEach(row=>{
+
+        const rec=row.querySelectorAll("td");
+
+        if(rec.length<8) return;
+
+        if(rec[5].innerText.trim().toLowerCase()==="yes")
+            placedCount++;
+
+        if(rec[6].innerText.trim().toLowerCase()==="yes")
+            selfEmployedCount++;
+
+        let income=parseFloat(
+            rec[7].innerText.replace(/[^0-9.]/g,"")
+        );
+
+        if(!isNaN(income)){
+
+            totalIncome+=income;
+            incomeCount++;
+
+        }
+
+        switch(rec[2].innerText.trim()){
+
+            case "Advance Beautician":
+                beauty++;
+                break;
+
+            case "Tailoring":
+                tailor++;
+                break;
+
+            case "Computer Hardware & Networking":
+                comp++;
+                break;
+
+            case "Refrigeration & Air Conditioning":
+                ac++;
+                break;
+
+            case "Smart Mobile Phone Repairing":
+                mobile++;
+                break;
+
+            case "Smart TV Repairing":
+                tv++;
+                break;
+
+            case "Electric Wireman and Motor Winding":
+                electric++;
+                break;
+        }
+
+    });
+
+    document.getElementById("kpi-total").innerText=rows.length;
+    document.getElementById("kpi-placed").innerText=placedCount;
+    document.getElementById("kpi-employed").innerText=selfEmployedCount;
+
+    document.getElementById("kpi-income").innerText=
+        incomeCount>0 ?
+        "₹"+Math.round(totalIncome/incomeCount).toLocaleString()
+        : "0";
+
+    document.getElementById("advb").innerText=beauty;
+    document.getElementById("Mobile").innerText=mobile;
+    document.getElementById("Tailor").innerText=tailor;
+    document.getElementById("ac").innerText=ac;
+    document.getElementById("comp").innerText=comp;
+    document.getElementById("tv").innerText=tv;
+    document.getElementById("elect").innerText=electric;
+
+    const labels=[
+        "Beautician",
+        "Mobile",
+        "Tailoring",
+        "AC",
+        "Computer",
+        "TV",
+        "Electric"
+    ];
+
+    const values=[
+        beauty,
+        mobile,
+        tailor,
+        ac,
+        comp,
+        tv,
+        electric
+    ];
+
+    if(myBarChart)
+        myBarChart.destroy();
+
+    if(myLineChart)
+        myLineChart.destroy();
+
+    myBarChart=new Chart(
+        document.getElementById("barChart"),
+        {
+            type:"bar",
+            data:{
+                labels:labels,
+                datasets:[{
+                    label:"Enrollment",
+                    data:values,
+                    backgroundColor:"#800000"
+                }]
+            },
+            options:{
+                responsive:true
+            }
+        }
+    );
+
+    myLineChart=new Chart(
+        document.getElementById("lineChart"),
+        {
+            type:"line",
+            data:{
+                labels:labels,
+                datasets:[{
+                    label:"Enrollment Trend",
+                    data:values,
+                    borderColor:"#800000",
+                    backgroundColor:"rgba(128,0,0,0.15)",
+                    fill:true,
+                    tension:0.4
+                }]
+            },
+            options:{
+                responsive:true
+            }
+        }
+    );
+
+}
+    </script>
+    <script src="https://getbootstrap.com/docs/5.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
